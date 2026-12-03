@@ -39,6 +39,7 @@ interface ColorState extends Settings {
   setColor: (value: string) => void
   setTheme: (theme: Theme) => void
   toggleTheme: () => void
+  reset: () => void
 }
 
 export const useColorStore = create<ColorState>()((set, get) => ({
@@ -54,4 +55,5 @@ export const useColorStore = create<ColorState>()((set, get) => ({
     saveStored(SETTINGS_KEY, { color: get().color, theme })
   },
   toggleTheme: () => get().setTheme(get().theme === 'dark' ? 'light' : 'dark'),
+  reset: () => set({ color: DEFAULT_COLOR, theme: preferredTheme() }),
 }))

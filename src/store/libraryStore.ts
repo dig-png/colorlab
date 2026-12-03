@@ -29,6 +29,7 @@ interface LibraryState {
   update: (id: string, patch: { name?: string; tags?: string[] }) => void
   remove: (id: string) => void
   importMany: (items: SavedPalette[]) => number
+  reset: () => void
 }
 
 export const useLibraryStore = create<LibraryState>()((set, get) => ({
@@ -65,4 +66,5 @@ export const useLibraryStore = create<LibraryState>()((set, get) => ({
     persist(palettes)
     return imported.length
   },
+  reset: () => set({ palettes: [] }),
 }))

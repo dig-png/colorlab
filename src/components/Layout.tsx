@@ -63,7 +63,7 @@ export function Layout() {
         </div>
       </header>
 
-      <main id="main" className={styles.main}>
+      <main id="main" className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
 

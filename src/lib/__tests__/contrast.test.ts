@@ -31,6 +31,13 @@ describe('evaluateContrast', () => {
     expect(report.aaLarge).toBe(true)
     expect(report.aaaNormal).toBe(false)
   })
+
+  it('не засчитывает порог по округлённому коэффициенту', () => {
+    // Точный контраст 4.4959 < 4.5, хотя при округлении до сотых выходит 4.50.
+    const report = evaluateContrast('#1b8932', '#ffffff')
+    expect(report.ratio).toBe(4.5)
+    expect(report.aaNormal).toBe(false)
+  })
 })
 
 describe('nearestAccessible', () => {
