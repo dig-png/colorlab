@@ -1,13 +1,6 @@
 import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import blazorLogo from '../assets/blazor-logo.png'
-import { usePaywall } from '../hooks/usePaywall'
 import { useColorStore } from '../store/colorStore'
-import { AdRail } from './AdRail'
-import { FortuneWheel } from './FortuneWheel'
-import { FullscreenAd } from './FullscreenAd'
-import { Marquee } from './Marquee'
-import { Paywall } from './Paywall'
 import { Toast } from './Toast'
 import styles from './Layout.module.css'
 
@@ -23,7 +16,6 @@ export function Layout() {
   const theme = useColorStore((state) => state.theme)
   const toggleTheme = useColorStore((state) => state.toggleTheme)
   const location = useLocation()
-  const ask = usePaywall()
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -42,7 +34,7 @@ export function Layout() {
       <header className={styles.header}>
         <div className={styles.inner}>
           <NavLink to="/converter" className={styles.brand}>
-            <img className={styles.logo} src={blazorLogo} alt="" />
+            <span className={styles.logo} aria-hidden="true" />
             <span>ColorLab</span>
           </NavLink>
 
@@ -63,7 +55,7 @@ export function Layout() {
           <button
             type="button"
             className="btn btn-ghost"
-            onClick={() => ask('смена темы', toggleTheme)}
+            onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
           >
             <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
@@ -71,16 +63,10 @@ export function Layout() {
         </div>
       </header>
 
-      <main id="main" className={styles.main}>
+      <main id="main" className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
 
-      <AdRail side="left" />
-      <AdRail side="right" />
-      <Marquee />
-      <Paywall />
-      <FortuneWheel />
-      <FullscreenAd />
       <Toast />
     </div>
   )

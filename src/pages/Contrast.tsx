@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ColorField } from '../components/ColorField'
 import { PickerPanel } from '../components/PickerPanel'
-import { usePaywall } from '../hooks/usePaywall'
 import { parseColorInput } from '../lib/color'
 import { evaluateContrast, nearestAccessible } from '../lib/contrast'
 import { useColorStore } from '../store/colorStore'
@@ -14,7 +13,6 @@ export function Contrast() {
   const color = useColorStore((state) => state.color)
   const setColor = useColorStore((state) => state.setColor)
   const show = useToastStore((state) => state.show)
-  const ask = usePaywall()
 
   const [background, setBackground] = useState('#ffffff')
   const [editing, setEditing] = useState<{ slot: Slot; text: string } | null>(null)
@@ -115,7 +113,7 @@ export function Contrast() {
                 <button
                   type="button"
                   className="btn btn-small"
-                  onClick={() => ask('пипетка', () => setPicker(picker === 'fg' ? null : 'fg'))}
+                  onClick={() => setPicker(picker === 'fg' ? null : 'fg')}
                   aria-expanded={picker === 'fg'}
                 >
                   Пипетка
@@ -138,7 +136,7 @@ export function Contrast() {
                 <button
                   type="button"
                   className="btn btn-small"
-                  onClick={() => ask('пипетка', () => setPicker(picker === 'bg' ? null : 'bg'))}
+                  onClick={() => setPicker(picker === 'bg' ? null : 'bg')}
                   aria-expanded={picker === 'bg'}
                 >
                   Пипетка
@@ -155,11 +153,7 @@ export function Contrast() {
           </div>
 
           <div className="row" style={{ marginTop: '0.75rem' }}>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => ask('смена цветов местами', swap)}
-            >
+            <button type="button" className="btn" onClick={swap}>
               ⇄ Поменять местами
             </button>
           </div>
@@ -209,32 +203,16 @@ export function Contrast() {
           и насыщенность.
         </p>
         <div className="row">
-          <button
-            type="button"
-            className="btn"
-            onClick={() => ask('подбор оттенка под AA', () => adjust('fg', 4.5))}
-          >
+          <button type="button" className="btn" onClick={() => adjust('fg', 4.5)}>
             Текст под AA
           </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => ask('подбор оттенка под AAA', () => adjust('fg', 7))}
-          >
+          <button type="button" className="btn" onClick={() => adjust('fg', 7)}>
             Текст под AAA
           </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => ask('подбор оттенка под AA', () => adjust('bg', 4.5))}
-          >
+          <button type="button" className="btn" onClick={() => adjust('bg', 4.5)}>
             Фон под AA
           </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => ask('подбор оттенка под AAA', () => adjust('bg', 7))}
-          >
+          <button type="button" className="btn" onClick={() => adjust('bg', 7)}>
             Фон под AAA
           </button>
         </div>

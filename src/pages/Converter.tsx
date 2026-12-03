@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom'
 import { ColorField } from '../components/ColorField'
 import { PickerPanel } from '../components/PickerPanel'
 import { copyText } from '../lib/clipboard'
-import { usePaywall } from '../hooks/usePaywall'
 import {
   describe,
   formatHsl,
@@ -70,7 +69,6 @@ export function Converter() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [initialHex] = useState(() => normalizeHex(searchParams.get('hex') ?? ''))
   const appliedInitial = useRef(false)
-  const ask = usePaywall()
 
   useEffect(() => {
     if (appliedInitial.current) return
@@ -88,11 +86,9 @@ export function Converter() {
     return () => clearTimeout(timer)
   }, [color, searchParams, setSearchParams])
 
-  const copy = (text: string) => {
-    ask('копирование значения', async () => {
-      const copied = await copyText(text)
-      show(copied ? `Скопировано: ${text}` : 'Не удалось скопировать')
-    })
+  const copy = async (text: string) => {
+    const copied = await copyText(text)
+    show(copied ? `Скопировано: ${text}` : 'Не удалось скопировать')
   }
 
   const lightContrast = contrastRatio(color, '#ffffff')

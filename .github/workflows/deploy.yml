@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,42 +19,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      # base вычисляется из GITHUB_REPOSITORY (см. scripts/pages-base.ts),
-      # поэтому имя репозитория и аккаунт нигде не зашиты.
       - run: npm run build
-
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
     needs: build
-    # Pages environment разрешает деплой только с main: пуш в dev лишь проверяет сборку.
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # GITHUB_TOKEN не может включить Pages сам (нужны права администратора репозитория),
-      # поэтому проверяем статус заранее и подсказываем, что нажать.
-      - name: Проверить, что GitHub Pages включён
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "$(gh api "repos/${GITHUB_REPOSITORY}" --jq .has_pages)" != "true" ]; then
-            echo "::error title=GitHub Pages не включён::Settings → Pages → Build and deployment → Source: GitHub Actions — https://github.com/${GITHUB_REPOSITORY}/settings/pages"
-            exit 1
-          fi
-
       - id: deployment
         uses: actions/deploy-pages@v4

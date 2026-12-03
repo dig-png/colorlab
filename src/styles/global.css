@@ -427,60 +427,6 @@ textarea {
   margin-top: 1rem;
 }
 
-/* Общие модальные окна тролль-режима: колесо фортуны и требование подписки. */
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: rgb(2 6 23 / 62%);
-  animation: overlay-in 0.15s ease-out;
-}
-
-.modal {
-  position: relative;
-  width: min(34rem, 100%);
-  max-height: calc(100dvh - 2rem);
-  overflow: auto;
-  padding: 1.4rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow);
-  animation: modal-in 0.18s ease-out;
-}
-
-@keyframes overlay-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@supports (backdrop-filter: blur(2px)) {
-  .overlay {
-    backdrop-filter: blur(2px);
-  }
-}
-
 .table {
   width: 100%;
   border-collapse: collapse;
