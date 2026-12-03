@@ -18,6 +18,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { CopyButton } from '../components/CopyButton'
 import { PickerPanel } from '../components/PickerPanel'
+import { usePaywall } from '../hooks/usePaywall'
 import { toCss, toHexList, toJson, parseTags } from '../lib/exporters'
 import { HARMONY_TYPES, generateHarmony, type HarmonyType } from '../lib/harmonies'
 import { useColorStore } from '../store/colorStore'
@@ -120,6 +121,7 @@ export function Palette() {
   const setColor = useColorStore((state) => state.setColor)
   const addPalette = useLibraryStore((state) => state.add)
   const show = useToastStore((state) => state.show)
+  const ask = usePaywall()
 
   const [harmony, setHarmony] = useState<HarmonyType>('analogous')
   const [size, setSize] = useState(5)
@@ -142,13 +144,17 @@ export function Palette() {
   }
 
   const changeHarmony = (next: HarmonyType) => {
-    setHarmony(next)
-    regenerate(next, size)
+    ask('смена схемы гармонии', () => {
+      setHarmony(next)
+      regenerate(next, size)
+    })
   }
 
   const changeSize = (next: number) => {
-    setSize(next)
-    regenerate(harmony, next)
+    ask('изменение количества цветов', () => {
+      setSize(next)
+      regenerate(harmony, next)
+    })
   }
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -246,7 +252,11 @@ export function Palette() {
             </button>
           </div>
 
-          <button type="button" className="btn btn-primary" onClick={() => regenerate()}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => ask('генерация палитры', () => regenerate())}
+          >
             Сгенерировать
           </button>
         </div>
@@ -335,7 +345,11 @@ export function Palette() {
             />
             <p className="field-hint">Через запятую. Теги помогают искать палитры в библиотеке.</p>
           </div>
-          <button type="button" className="btn btn-primary" onClick={save}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => ask('сохранение палитры', save)}
+          >
             Сохранить палитру
           </button>
         </section>

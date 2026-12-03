@@ -1,7 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { clearStored } from '../lib/storage'
-import { useColorStore } from '../store/colorStore'
-import { useLibraryStore } from '../store/libraryStore'
 
 interface Props {
   children: ReactNode
@@ -29,9 +27,6 @@ export class ErrorBoundary extends Component<Props, State> {
   private resetData = () => {
     clearStored('colorlab:settings')
     clearStored('colorlab:library')
-    // Одного localStorage мало: сторы держат данные в памяти и запишут их обратно.
-    useColorStore.getState().reset()
-    useLibraryStore.getState().reset()
     this.setState({ error: null })
   }
 

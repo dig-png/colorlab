@@ -21,15 +21,13 @@ export function contrastRatio(foreground: string, background: string): number {
 }
 
 export function evaluateContrast(foreground: string, background: string): WcagReport {
-  // Пороги сравниваем с точным значением: округление до сотых может «протащить»
-  // контраст 4.496 как 4.50 и ошибочно засчитать AA.
-  const exact = chroma.contrast(foreground, background)
+  const ratio = contrastRatio(foreground, background)
   return {
-    ratio: Math.round(exact * 100) / 100,
-    aaNormal: exact >= 4.5,
-    aaLarge: exact >= 3,
-    aaaNormal: exact >= 7,
-    aaaLarge: exact >= 4.5,
+    ratio,
+    aaNormal: ratio >= 4.5,
+    aaLarge: ratio >= 3,
+    aaaNormal: ratio >= 7,
+    aaaLarge: ratio >= 4.5,
   }
 }
 
@@ -66,10 +64,6 @@ export function nearestAccessible(
   }
 
   const fallback = readableOn(background)
-  const exact = chroma.contrast(fallback, background)
-  return {
-    color: fallback,
-    ratio: Math.round(exact * 100) / 100,
-    achieved: exact >= target,
-  }
+  const ratio = contrastRatio(fallback, background)
+  return { color: fallback, ratio, achieved: ratio >= target }
 }

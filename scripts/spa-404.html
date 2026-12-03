@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ColorLab</title>
+    <script>
+      // GitHub Pages отдаёт этот файл на любой неизвестный путь. Сохраняем исходный
+      // путь в query и уходим на index.html, где приложение вернёт адрес обратно.
+      // Число сегментов base подставляется в путь при сборке.
+      var pathSegmentsToKeep = __SPA_SEGMENTS__
+      var l = window.location
+      var parts = l.pathname.split('/')
+      var base = parts.slice(0, 1 + pathSegmentsToKeep).join('/')
+      var rest = parts.slice(1 + pathSegmentsToKeep).join('/')
+      l.replace(
+        l.protocol +
+          '//' +
+          l.host +
+          base +
+          '/?/' +
+          rest.replace(/&/g, '~and~') +
+          (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+          l.hash,
+      )
+    </script>
+  </head>
+  <body>
+    <p>Перенаправление…</p>
+  </body>
+</html>

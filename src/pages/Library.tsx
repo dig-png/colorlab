@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { PRESET_PALETTES } from '../data/presets'
+import { usePaywall } from '../hooks/usePaywall'
 import { copyText, downloadFile } from '../lib/clipboard'
 import {
   parseCollectionJson,
@@ -38,10 +39,13 @@ interface CardProps {
 
 function PaletteCard({ name, tags, category, colors, children }: CardProps) {
   const show = useToastStore((state) => state.show)
+  const ask = usePaywall()
 
-  const copy = async (text: string, message: string) => {
-    const copied = await copyText(text)
-    show(copied ? message : 'Не удалось скопировать')
+  const copy = (text: string, message: string) => {
+    ask('копирование цвета', async () => {
+      const copied = await copyText(text)
+      show(copied ? message : 'Не удалось скопировать')
+    })
   }
 
   return (
@@ -113,6 +117,7 @@ export function Library() {
   const remove = useLibraryStore((state) => state.remove)
   const importMany = useLibraryStore((state) => state.importMany)
   const show = useToastStore((state) => state.show)
+  const ask = usePaywall()
 
   const [query, setQuery] = useState('')
   const [tag, setTag] = useState('')
@@ -201,7 +206,11 @@ export function Library() {
             />
           </div>
           <div className="row">
-            <button type="button" className="btn" onClick={() => fileInput.current?.click()}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => ask('импорт палитр', () => fileInput.current?.click())}
+            >
               Импорт JSON
             </button>
             <input
@@ -211,7 +220,7 @@ export function Library() {
               onChange={handleImport}
               hidden
             />
-            <button type="button" className="btn" onClick={exportAll}>
+            <button type="button" className="btn" onClick={() => ask('экспорт коллекции', exportAll)}>
               Экспорт коллекции
             </button>
           </div>
@@ -304,7 +313,7 @@ export function Library() {
                     <button
                       type="button"
                       className="btn btn-primary btn-small"
-                      onClick={() => saveEdit(palette.id)}
+                      onClick={() => ask('редактирование палитры', () => saveEdit(palette.id))}
                     >
                       Сохранить
                     </button>
@@ -334,7 +343,7 @@ export function Library() {
                   <button
                     type="button"
                     className="btn btn-small btn-danger"
-                    onClick={() => setConfirmId(palette.id)}
+                    onClick={() => ask('удаление палитры', () => setConfirmId(palette.id))}
                   >
                     Удалить
                   </button>
